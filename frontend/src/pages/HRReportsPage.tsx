@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Download } from "lucide-react";
 import { api } from "../services/api";
-import { Button } from "../components/ui/Button";
 import { DataTable } from "../components/ui/DataTable";
 import { HorizontalBarChart } from "../components/charts/SimpleCharts";
 
