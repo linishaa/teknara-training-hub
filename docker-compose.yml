@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: teknara_training_hub
+      POSTGRES_USER: teknara
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-teknara_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U teknara -d teknara_training_hub"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://teknara:${POSTGRES_PASSWORD:-teknara_password}@db:5432/teknara_training_hub
+      UPLOAD_STORAGE_DIR: /app/private_storage
+    ports:
+      - "5000:5000"
+    volumes:
+      - private_uploads:/app/private_storage
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  private_uploads:
